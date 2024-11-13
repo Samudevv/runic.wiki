@@ -1,1 +1,3 @@
-Welcome to the runic wiki!
+# Runic Wiki
+
++ [Rune Configuration Documentation](Rune)
