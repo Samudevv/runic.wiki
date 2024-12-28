@@ -4,9 +4,12 @@ A runestone is an intermediate language used to create an intermediate layer bet
 
 ## Table of Contents
 
-1. [Example File](#example-file)
-2. [File Syntax](#file-syntax)
-3. [Types](#types)
+1. [Example File](#example-file)<br>
+   Looking examples is always better than just looking at walls of text.
+2. [File Syntax](#file-syntax)<br>
+   Overview over all the sections in a runestone file.
+3. [Types Syntax](#types-syntax)<br>
+   Explaining the syntax of runestone types.
 
 ## Example File
 
@@ -85,9 +88,9 @@ Libraries can be specified either as looking it up on the system or from a speci
 
 ### constants
 
-| Key              | Value             |
-| ---------------- | ----------------- |
-| NAME_OF_CONSTANT | `i64/string Type` |
+| Key              | Value                 |
+| ---------------- | --------------------- |
+| NAME_OF_CONSTANT | `i64/f64/string Type` |
 
 Usually the type of a constant is `#Untyped`.
 
@@ -129,3 +132,46 @@ The symbols specified by SYMBOL_NAME will be linked as REMAP_NAME.
 | ALIAS_NAME | SYMBOL_NAME |
 
 The symbol specified by SYMBOL_NAME will also be accessable by ALIAS_NAME either directly or through a function that returns the variable if the language does not support making direct aliases.
+
+## Types Syntax
+
+The syntax is meant to be as easy as possible to parse therefore every builtin type and keyword is prefixed by a `#` and recursive types are illegal (meaning that `#Struct`, `#Union`, `#Enum` and `#FuncPtr` can not be part of `#Struct`, `#Union`, `#FuncPtr` or a function in the `symbols` section).
+
+### Builtin Types
+
+| Keyword     | Description                                  |          Size          |           C Equivalent            |
+| ----------- | -------------------------------------------- | :--------------------: | :-------------------------------: |
+| `#Untyped`  | the type is either invalid or does not exist |           -            |    `#define BIGGEST_NUMBER 5`     |
+| `#RawPtr`   | a pointer without a specific underlying type | 8 (64-Bit), 4 (32-Bit) |              `void*`              |
+| `#SInt8`    | signed 8-bit integer                         |           1            |             `int8_t`              |
+| `#SInt16`   | signed 16-bit integer                        |           2            |             `int16_t`             |
+| `#SInt32`   | signed 32-bit integer                        |           4            |             `int32_t`             |
+| `#SInt64`   | signed 64-bit integer                        |           8            |             `int64_t`             |
+| `#SInt128`  | signed 128-bit integer                       |           16           |            `__int128`             |
+| `#UInt8`    | unsigned 8-bit integer                       |           1            |             `uint8_t`             |
+| `#UInt16`   | unsigned 16-bit integer                      |           2            |            `uint16_t`             |
+| `#UInt32`   | unsigned 32-bit integer                      |           4            |            `uint32_t`             |
+| `#UInt64`   | unsigned 64-bit integer                      |           8            |            `uint64_t`             |
+| `#UInt128`  | unsigned 128-bit integer                     |           16           |        `unsigned __int128`        |
+| `#Float32`  | 32-bit floating point number                 |           4            |              `float`              |
+| `#Float64`  | 64-bit floating point number                 |           8            |             `double`              |
+| `#Float128` | 128-bit floating point number                |           16           |           `long double`           |
+| `#String`   | null-terminated array of bytes               | 8 (64-Bit), 4 (32-Bit) |      `char*`, `const char*`       |
+| `#Bool8`    | 8-bit boolean                                |           1            |              `_Bool`              |
+| `#Bool16`   | 16-bit boolean                               |           2            |                 -                 |
+| `#Bool32`   | 32-bit boolean                               |           4            |                 -                 |
+| `#Bool64`   | 64-bit boolean                               |           8            |                 -                 |
+| `#Opaque`   | a type of which the implementation is hidden |           -            | `void`, `struct foo`, `union bar` |
+
+As you can see there are no platform dependent integer types (like `int` in odin). The reason is again to make the runestone simpler and also to associate it closer with its library.
+
+### Complex Types
+
+| Keyword    | Description                                                           | Syntax                                |
+| ---------- | --------------------------------------------------------------------- | ------------------------------------- |
+| `#Struct`  | structure type consisting of multiple members                         | `List[NAME_OF_MEMBER Type]`           |
+| `#Union`   | type that allows to access the same memory as different types         | `List[NAME_OF_MEMBER Type]`           |
+| `#Enum`    | enumeration                                                           | `List[NAME_OF_ENTRY i64/string]`      |
+| `#FuncPtr` | function pointer                                                      | `ReturnType List[NAME_OF_PARAM Type]` |
+| `#Extern`  | references a type that is from other libraries                        | `NAME_OF_TYPE`                        |
+| `#Unknown` | references a type of which the implementation is unexpectedly unknown | `NAME_OF_TYPE`                        |
