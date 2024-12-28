@@ -132,6 +132,6 @@
 
 ## `platforms` entry
 
-## Multi Plaform Values
+## Multi Platform Values
 
 ## `to.trim_prefix.enum_type_name` entry
