@@ -6,8 +6,8 @@
 
 1. [Rune entries](#Rune-entries)
 2. [`platforms` entry](#platforms-entry)
-3. [Multi Plaform Values](#Multi-Platform-Values)
-4. [`to.trim_prefix.enum_type_name` entry](#to.trim_prefix.enum_type_name-entry)
+3. [Multi Plaform Values](#multi-platform-values)
+4. [`to.trim_prefix.enum_type_name` entry](#totrim_prefixenum_type_name-entry)
 
 ## Rune entries
 
