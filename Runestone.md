@@ -4,7 +4,7 @@ A runestone is an intermediate language used to create an intermediate layer bet
 
 ## Table of Contents
 
-1. [Example File](#exmaple-file)
+1. [Example File](#example-file)
 2. [File Syntax](#file-syntax)
 3. [Types](#types)
 
