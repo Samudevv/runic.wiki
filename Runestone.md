@@ -156,7 +156,7 @@ The syntax is meant to be as easy as possible to parse therefore every builtin t
 | `#Float32`  | 32-bit floating point number                 |           4            |              `float`              |
 | `#Float64`  | 64-bit floating point number                 |           8            |             `double`              |
 | `#Float128` | 128-bit floating point number                |           16           |           `long double`           |
-| `#String`   | null-terminated array of bytes               | 8 (64-Bit), 4 (32-Bit) |      `char*`, `const char*`       |
+| `#String`   | pointer to a null-terminated array of bytes  | 8 (64-Bit), 4 (32-Bit) |      `char*`, `const char*`       |
 | `#Bool8`    | 8-bit boolean                                |           1            |              `_Bool`              |
 | `#Bool16`   | 16-bit boolean                               |           2            |                 -                 |
 | `#Bool32`   | 32-bit boolean                               |           4            |                 -                 |
