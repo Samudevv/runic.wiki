@@ -52,7 +52,7 @@ cairo_t = "path_to_cairo/cairo.h" #Opaque
 func.draw_stuff = #Untyped cr #Extern cairo_t #Attr Ptr 1 #AttrEnd
 ```
 
-In this case `cairo_t` is an opaque type, but the complete type will be added to the runestone just in the case no source is defined on the `from`. So now we come to the `from` side. How do you now deal with extern types when generating bindings. If you generate bindings for odin this works as follows:
+In this case `cairo_t` is an opaque type, but the complete type will be added to the runestone just in the case no source is defined in `from.extern.sources`. So now we come to the `from` side. How do you now deal with extern types when generating bindings. If you generate bindings for odin this works as follows:
 
 `rune.yml`
 
