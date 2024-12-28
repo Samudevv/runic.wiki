@@ -6,41 +6,41 @@
 
 1. [Rune entries](#Rune-entries)
 2. [`platforms` entry](#platforms-entry)
-3. [Multi Plaform Values](#multi-platform-values)
+3. [Multi Platform Values](#multi-platform-values)
 4. [`to.trim_prefix.enum_type_name` entry](#totrim_prefixenum_type_name-entry)
 
 ## Rune entries
 
-| Name       | Description                                                                                                                             |              Type              | Required | Default |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------: | :------: | :-----: |
-| `version`  | Version of the rune configuration. This will be relevant when version 1 is released                                                     |             `int`              |    ✅    |    -    |
+| Name        | Description                                                                                                                             |              Type              | Required | Default |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------: | :------: | :-----: |
+| `version`   | Version of the rune configuration. This will be relevant when version 1 is released                                                     |             `int`              |    ✅    |    -    |
 | `platforms` | The platforms for which the **from** runestone should be generated for. [more](#platforms-entry)                                        |        `array[string]`         |    ❌    |  host   |
-| `wrapper`  | Generate a wrapper for `static` and `inline` functions that do not get exported into the library                                        |             `map`              |    ❌    |    -    |
-| `from`     | Configuration for the **from** language. This can either be paths to different runestone files or a configuration to generate a new one | `string / array[string] / map` |    ✅    |    -    |
-| `to`       | Configuration for the **to** language. This can either be a file path or a configuration to generate bindings                           |         `string / map`         |    ✅    |    -    |
+| `wrapper`   | Generate a wrapper for `static` and `inline` functions that do not get exported into the library                                        |             `map`              |    ❌    |    -    |
+| `from`      | Configuration for the **from** language. This can either be paths to different runestone files or a configuration to generate a new one | `string / array[string] / map` |    ✅    |    -    |
+| `to`        | Configuration for the **to** language. This can either be a file path or a configuration to generate bindings                           |         `string / map`         |    ✅    |    -    |
 
 ## From Language
 
-| Name                              | Description                                                                                                                                                                                                                                                             |                 Type                  | Required |  Default  | Multi Platform |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----------------------------------: | :------: | :-------: | :------------: |
-| `from.language`                   | Language of the code that will be parsed                                                                                                                                                                                                                                |               `string`                |    ✅    |     -     |       -        |
-| `from.shared`                     | Path to the shared (dynamic) library. Can either be a path to a specific file or a file name that gets loaded from the system paths. Either `from.shared` or `from.static` should be provided                                                                           |               `string`                |    ❌    |     -     |       ✅       |
-| `from.static`                     | Path to the static library. Can either be a path to a specific file or a file name that gets loaded from the system paths. Either `from.shared` or `from.static` should be provided                                                                                     |               `string`                |    ❌    |     -     |       ✅       |
-| `from.headers`                    | List of header files to parse when using `c` language                                                                                                                                                                                                                   |       `string / array[string]`        |   (✅)   |     -     |       ✅       |
-| `from.packages`                   | List of packages to parse when using `odin` language                                                                                                                                                                                                                    |       `string / array[string]`        |   (✅)   |     -     |       ✅       |
-| `from.includedirs`                | List of include directories to add with the `-I` flag when parsing `c` code                                                                                                                                                                                             |       `string / array[string]`        |    ❌    |     -     |       ✅       |
-| `from.defines`                    | Map of macros to add with the `-D` flag when parsing `c` code                                                                                                                                                                                                           |         `map[string][string]`         |    ❌    |     -     |       ✅       |
-| `from.flags`                      | List of clang flags that will be appended at the end when parsing `c` code using libclang                                                                                                                                                                               |       `string / array[string]`        |    ❌    |     -     |       ✅       |
-| `from.enable_host_includes`       | Wether to system headers (e.g. `/usr/include`) should be visible to libclang when parsing `c` code                                                                                                                                                                      |                `bool`                 |    ❌    |  `false`  |       ✅       |
-| `from.disable_system_include_gen` | By default runic generates empty system header stubs to properly disable missing types when parsing `c`code. Using this field this behaviour can be disabled                                                                                                            |                `bool`                 |    ❌    |  `false`  |       ✅       |
-| `from.disable_stdint_macros`      | By default runic defines macros for stdint types (e.g. `uint32_t` = `usigned int`) when parsing `c` code. Using this field this behaviour can be disabled                                                                                                               |                `bool`                 |    ❌    |  `false`  |       ✅       |
-| `from.load_all_includes`          | Parse all included headers if it was part of the main header (except for `extern`)                                                                                                                                                                                      |                `bool`                 |    ❌    |  `false`  |       ✅       |
-| `from.forward_decl_type`          | runic tries to detect forward declarations that are not implemented and adds them as a type. This field controls which type will be used                                                                                                                                |               `string`                |    ❌    | `#Opaque` |       ✅       |
-| `from.overwrite`                  | Here you can overwrite everything that just wont get parsed in a way you want                                                                                                                                                                                           |                 `map`                 |    ❌    |     -     |       ✅       |
-| `from.ignore`                     | Using this field you can ignore what you do not want in the generated runestone                                                                                                                                                                                         |                 `map`                 |    ❌    |     -     |       ✅       |
-| `from.extern`                     | If the library references something from an extern source (e.g. header file of another library) you can tell runic here what comes from an extern source. The value of this field depends on the language. When using `c` this field consists of paths to header files. |       `string / array[string]`        |    ❌    |     -     |       -        |
-| `from.remaps`                     | Using this field you can change the name of symbols. This is the name with which it will actually be linked to. When generating odin bindings this refers to the `link_name`                                                                                            |         `map[string][string]`         |    ❌    |     -     |       -        |
-| `from.aliases`                    | Using this field you can add aliases to symbols, so that they can be referenced using multiple names                                                                                                                                                                    | `map[string][string / array[string]]` |    ❌    |     -     |       -        |
+| Name                              | Description                                                                                                                                                                                                                                                             |                 Type                  | Required |  Default  | [Multi Platform](#multi-platform-values) |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----------------------------------: | :------: | :-------: | :--------------------------------------: |
+| `from.language`                   | Language of the code that will be parsed                                                                                                                                                                                                                                |               `string`                |    ✅    |     -     |                    -                     |
+| `from.shared`                     | Path to the shared (dynamic) library. Can either be a path to a specific file or a file name that gets loaded from the system paths. Either `from.shared` or `from.static` should be provided                                                                           |               `string`                |    ❌    |     -     |                    ✅                    |
+| `from.static`                     | Path to the static library. Can either be a path to a specific file or a file name that gets loaded from the system paths. Either `from.shared` or `from.static` should be provided                                                                                     |               `string`                |    ❌    |     -     |                    ✅                    |
+| `from.headers`                    | List of header files to parse when using `c` language                                                                                                                                                                                                                   |       `string / array[string]`        |   (✅)   |     -     |                    ✅                    |
+| `from.packages`                   | List of packages to parse when using `odin` language                                                                                                                                                                                                                    |       `string / array[string]`        |   (✅)   |     -     |                    ✅                    |
+| `from.includedirs`                | List of include directories to add with the `-I` flag when parsing `c` code                                                                                                                                                                                             |       `string / array[string]`        |    ❌    |     -     |                    ✅                    |
+| `from.defines`                    | Map of macros to add with the `-D` flag when parsing `c` code                                                                                                                                                                                                           |         `map[string][string]`         |    ❌    |     -     |                    ✅                    |
+| `from.flags`                      | List of clang flags that will be appended at the end when parsing `c` code using libclang                                                                                                                                                                               |       `string / array[string]`        |    ❌    |     -     |                    ✅                    |
+| `from.enable_host_includes`       | Wether to system headers (e.g. `/usr/include`) should be visible to libclang when parsing `c` code                                                                                                                                                                      |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
+| `from.disable_system_include_gen` | By default runic generates empty system header stubs to properly disable missing types when parsing `c`code. Using this field this behaviour can be disabled                                                                                                            |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
+| `from.disable_stdint_macros`      | By default runic defines macros for stdint types (e.g. `uint32_t` = `usigned int`) when parsing `c` code. Using this field this behaviour can be disabled                                                                                                               |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
+| `from.load_all_includes`          | Parse all included headers if it was part of the main header (except for `extern`)                                                                                                                                                                                      |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
+| `from.forward_decl_type`          | runic tries to detect forward declarations that are not implemented and adds them as a type. This field controls which type will be used                                                                                                                                |               `string`                |    ❌    | `#Opaque` |                    ✅                    |
+| `from.overwrite`                  | Here you can overwrite everything that just wont get parsed in a way you want                                                                                                                                                                                           |                 `map`                 |    ❌    |     -     |                    ✅                    |
+| `from.ignore`                     | Using this field you can ignore what you do not want in the generated runestone                                                                                                                                                                                         |                 `map`                 |    ❌    |     -     |                    ✅                    |
+| `from.extern`                     | If the library references something from an extern source (e.g. header file of another library) you can tell runic here what comes from an extern source. The value of this field depends on the language. When using `c` this field consists of paths to header files. |       `string / array[string]`        |    ❌    |     -     |                    -                     |
+| `from.remaps`                     | Using this field you can change the name of symbols. This is the name with which it will actually be linked to. When generating odin bindings this refers to the `link_name`                                                                                            |         `map[string][string]`         |    ❌    |     -     |                    -                     |
+| `from.aliases`                    | Using this field you can add aliases to symbols, so that they can be referenced using multiple names                                                                                                                                                                    | `map[string][string / array[string]]` |    ❌    |     -     |                    -                     |
 
 ### Overwrite
 
@@ -62,20 +62,20 @@
 
 ## Wrapper
 
-| Name                          | Description                                                                                                                          |           Type           | Required | Default | Multi Platform |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | :----------------------: | :------: | :-----: | :------------: |
-| `wrapper.language`            | The programming language for which to generate the wrapper (currently only `c` is supported)                                         |         `string`         |    ✅    |    -    |       -        |
-| `wrapper.from_compiler_flags` | Wether to import the compiler flags from the `from` section. (`defines`, `includedirs`, `flags`, `extern`)                           |          `bool`          |    ❌    | `true`  |       ✅       |
-| `wrapper.defines`             | Define macros when parsing the `in_headers` (corresponds to the `-D` clang flag). This will be added on top of `from_compiler_flags` |  `map[string][string]`   |    ❌    |    -    |       ✅       |
-| `wrapper.includedirs`         | Add include search paths when parsing the `in_headers` (`-I` clang flag). Will be added to `from_compiler_flags`                     | `string / array[string]` |    ❌    |    -    |       ✅       |
-| `wrapper.flags`               | Add arbitrary clang compiler flags when parsing the `in_headers`. Will be added on top of `from_compiler_flags`                      | `string / array[string]` |    ❌    |    -    |       ✅       |
-| `wrapper.load_all_includes`   | Consider all header files that are included as part of the main file (except for `extern`)                                           |          `bool`          |    ❌    | `false` |       ✅       |
-| `wrapper.extern`              | Consider some included headers as `extern` and don't parse them if `load_all_includes` is enabled                                    | `string / array[string]` |    ❌    |    -    |       ✅       |
-| `wrapper.in_headers`          | The header files to parse (only `c`)                                                                                                 | `string / array[string]` |    ✅    |    -    |       ✅       |
-| `wrapper.out_header`          | The header file that gets generated and contains declarations for the wrapper functions                                              |         `string`         |    ✅    |    -    |       -        |
-| `wrapper.out_source`          | The `c` source file that will contain all the definitions for the wrapper functions                                                  |         `string`         |    ✅    |    -    |       -        |
-| `wrapper.add_header_to_from`  | Automatically add the `out_header` to `from.headers`                                                                                 |          `bool`          |    ❌    | `true`  |       -        |
-| `wrapper.multi_platform`      | Parse the `in_headers` for every platform in `platforms` and create separate files for each platform                                 |          `bool`          |    ❌    | `true`  |       -        |
+| Name                          | Description                                                                                                                          |           Type           | Required | Default | [Multi Platform](#multi-platform-values) |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | :----------------------: | :------: | :-----: | :--------------------------------------: |
+| `wrapper.language`            | The programming language for which to generate the wrapper (currently only `c` is supported)                                         |         `string`         |    ✅    |    -    |                    -                     |
+| `wrapper.from_compiler_flags` | Wether to import the compiler flags from the `from` section. (`defines`, `includedirs`, `flags`, `extern`)                           |          `bool`          |    ❌    | `true`  |                    ✅                    |
+| `wrapper.defines`             | Define macros when parsing the `in_headers` (corresponds to the `-D` clang flag). This will be added on top of `from_compiler_flags` |  `map[string][string]`   |    ❌    |    -    |                    ✅                    |
+| `wrapper.includedirs`         | Add include search paths when parsing the `in_headers` (`-I` clang flag). Will be added to `from_compiler_flags`                     | `string / array[string]` |    ❌    |    -    |                    ✅                    |
+| `wrapper.flags`               | Add arbitrary clang compiler flags when parsing the `in_headers`. Will be added on top of `from_compiler_flags`                      | `string / array[string]` |    ❌    |    -    |                    ✅                    |
+| `wrapper.load_all_includes`   | Consider all header files that are included as part of the main file (except for `extern`)                                           |          `bool`          |    ❌    | `false` |                    ✅                    |
+| `wrapper.extern`              | Consider some included headers as `extern` and don't parse them if `load_all_includes` is enabled                                    | `string / array[string]` |    ❌    |    -    |                    ✅                    |
+| `wrapper.in_headers`          | The header files to parse (only `c`)                                                                                                 | `string / array[string]` |    ✅    |    -    |                    ✅                    |
+| `wrapper.out_header`          | The header file that gets generated and contains declarations for the wrapper functions                                              |         `string`         |    ✅    |    -    |                    -                     |
+| `wrapper.out_source`          | The `c` source file that will contain all the definitions for the wrapper functions                                                  |         `string`         |    ✅    |    -    |                    -                     |
+| `wrapper.add_header_to_from`  | Automatically add the `out_header` to `from.headers`                                                                                 |          `bool`          |    ❌    | `true`  |                    -                     |
+| `wrapper.multi_platform`      | Parse the `in_headers` for every platform in `platforms` and create separate files for each platform                                 |          `bool`          |    ❌    | `true`  |                    -                     |
 
 ## To Language
 
@@ -99,25 +99,25 @@
 
 ### Trim and Add Prefixes and Suffixes
 
-| Name                            | Description                                                                                                                                |           Type           | Required | Default |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------: | :------: | :-----: |
-| `to.trim_prefix.types`          | Trim prefixes of types                                                                                                                     | `string / array[string]` |    ❌    |    -    |
-| `to.trim_prefix.functions`      | Trim prefixes of functions                                                                                                                 | `string / array[string]` |    ❌    |    -    |
-| `to.trim_prefix.variables`      | Trim prefixes of variables                                                                                                                 | `string / array[string]` |    ❌    |    -    |
-| `to.trim_prefix.constants`      | Trim prefixes of constants                                                                                                                 | `string / array[string]` |    ❌    |    -    |
-| `to.trim_prefix.enum_type_name` | Automatically trim the type name of enums from their entries e.g. `Direction :: enum {DIRECTION_UP, ...}` -> `Direction :: enum {UP, ...}` |          `bool`          |    ❌    | `false` |
-| `to.trim_suffix.types`          | Trim suffixes of types                                                                                                                     | `string / array[string]` |    ❌    |    -    |
-| `to.trim_suffix.functions`      | Trim suffixes of functions                                                                                                                 | `string / array[string]` |    ❌    |    -    |
-| `to.trim_suffix.variables`      | Trim suffixes of variables                                                                                                                 | `string / array[string]` |    ❌    |    -    |
-| `to.trim_suffix.constants`      | Trim suffixes of constants                                                                                                                 | `string / array[string]` |    ❌    |    -    |
-| `to.add_prefix.types`           | Add prefixes to types                                                                                                                      | `string / array[string]` |    ❌    |    -    |
-| `to.add_prefix.functions`       | Add prefixes to functions                                                                                                                  | `string / array[string]` |    ❌    |    -    |
-| `to.add_prefix.variables`       | Add prefixes to variables                                                                                                                  | `string / array[string]` |    ❌    |    -    |
-| `to.add_prefix.constants`       | Add prefixes to constants                                                                                                                  | `string / array[string]` |    ❌    |    -    |
-| `to.add_suffix.types`           | Add suffixes to types                                                                                                                      | `string / array[string]` |    ❌    |    -    |
-| `to.add_suffix.functions`       | Add suffixes to functions                                                                                                                  | `string / array[string]` |    ❌    |    -    |
-| `to.add_suffix.variables`       | Add suffixes to variables                                                                                                                  | `string / array[string]` |    ❌    |    -    |
-| `to.add_suffix.constants`       | Add suffixes to constants                                                                                                                  | `string / array[string]` |    ❌    |    -    |
+| Name                            | Description                                                                                                                                                                            |           Type           | Required | Default |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------: | :------: | :-----: |
+| `to.trim_prefix.types`          | Trim prefixes of types                                                                                                                                                                 | `string / array[string]` |    ❌    |    -    |
+| `to.trim_prefix.functions`      | Trim prefixes of functions                                                                                                                                                             | `string / array[string]` |    ❌    |    -    |
+| `to.trim_prefix.variables`      | Trim prefixes of variables                                                                                                                                                             | `string / array[string]` |    ❌    |    -    |
+| `to.trim_prefix.constants`      | Trim prefixes of constants                                                                                                                                                             | `string / array[string]` |    ❌    |    -    |
+| `to.trim_prefix.enum_type_name` | Automatically trim the type name of enums from their entries e.g. `Direction :: enum {DIRECTION_UP, ...}` -> `Direction :: enum {UP, ...}`. [more](#totrim_prefixenum_type_name-entry) |          `bool`          |    ❌    | `false` |
+| `to.trim_suffix.types`          | Trim suffixes of types                                                                                                                                                                 | `string / array[string]` |    ❌    |    -    |
+| `to.trim_suffix.functions`      | Trim suffixes of functions                                                                                                                                                             | `string / array[string]` |    ❌    |    -    |
+| `to.trim_suffix.variables`      | Trim suffixes of variables                                                                                                                                                             | `string / array[string]` |    ❌    |    -    |
+| `to.trim_suffix.constants`      | Trim suffixes of constants                                                                                                                                                             | `string / array[string]` |    ❌    |    -    |
+| `to.add_prefix.types`           | Add prefixes to types                                                                                                                                                                  | `string / array[string]` |    ❌    |    -    |
+| `to.add_prefix.functions`       | Add prefixes to functions                                                                                                                                                              | `string / array[string]` |    ❌    |    -    |
+| `to.add_prefix.variables`       | Add prefixes to variables                                                                                                                                                              | `string / array[string]` |    ❌    |    -    |
+| `to.add_prefix.constants`       | Add prefixes to constants                                                                                                                                                              | `string / array[string]` |    ❌    |    -    |
+| `to.add_suffix.types`           | Add suffixes to types                                                                                                                                                                  | `string / array[string]` |    ❌    |    -    |
+| `to.add_suffix.functions`       | Add suffixes to functions                                                                                                                                                              | `string / array[string]` |    ❌    |    -    |
+| `to.add_suffix.variables`       | Add suffixes to variables                                                                                                                                                              | `string / array[string]` |    ❌    |    -    |
+| `to.add_suffix.constants`       | Add suffixes to constants                                                                                                                                                              | `string / array[string]` |    ❌    |    -    |
 
 ### Extern Sources and Remaps
 
@@ -132,6 +132,53 @@
 
 ## `platforms` entry
 
+Here you can declare multiple platforms for which the runestone or wrapper will be generated. This is to ensure that differences on different platforms are respected e.g.: `size_t` being different on 32-Bit and 64-Bit. The Platforms need to be specified in the following format: `OS ARCHITECTURE`. Possible values for `OS` and `ARCHITECTURE` include:
+
+- OS
+  - `Any`
+  - `Linux`
+  - `Windows`
+  - `Macos`
+  - `BSD`
+- ARCHITECTURE
+  - `Any`
+  - `x86_64`
+  - `arm64`
+  - `x86`
+  - `arm32`
+
+The `Any` values are equivalent to specifying all the available values. e.g. `Linux Any` refers to `Linux x86_64`, `Linux arm64`, `Linux x86`, `Linux arm32`. While `Any Any` refers to all operating systems and all architectures.
+
 ## Multi Platform Values
 
+Entries where **Multi Platform** is set to ✅ can be specified differently for every platform. This is achieved through the following syntax:
+
+```yaml
+from:
+  shared.linux.x86_64: "lib/linux/x86_64/libfoo.so"
+  static.windows: "lib/windows/foo.lib"
+```
+
+The platform values are the same as in [the `platforms` entry](#platforms-entry) except that they need to be lowercased. Specyfing a value for a specific platform means that this value is used when generating for this specific platform as if it were the only value specified.
+
 ## `to.trim_prefix.enum_type_name` entry
+
+If enum entries are prefixed with the type name, this prefix can be trimmed automatically when setting `enum_type_name` to `true`. This only works for either screaming snake case entries or entries where the casing is the same as of the type name. e.g.:
+
+```c
+// entry names are screaming snake case
+enum SlidingDirection {
+SLIDING_DIRECTION_UP,
+SLIDING_DIRECTION_DOWN,
+SLIDING_DIRECTION_LEFT,
+SLIDING_DIRECTION_RIGHT
+};
+
+// entry names have same casing as the type name
+enum SlidingDirection {
+SlidingDirectionUp,
+SlidingDirectionDown,
+SlidingDirectionLeft,
+SlidingDirectionRight
+};
+```
