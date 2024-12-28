@@ -2,7 +2,7 @@
 
 **Rune** is the name of the configuration file that is used to configure the behaviour of the runic program. By default runic will load the `rune.yml` file from the current directory. It is a **yaml** file so therefore it supports both **yaml** and **json** code. Below you can find the documentation for all possible entries of a rune.
 
-## Table of Contants
+## Table of Contents
 
 1. [Rune entries](#Rune-entries)
 2. [`platforms` entry](#platforms-entry)
@@ -129,3 +129,9 @@
 | `to.extern.trim_suffix` | Wether to apply the suffix trimming of `to.trim_suffix` to extern types                                                                                                                     |        `bool`         |    ❌    | `false` |
 | `to.extern.add_prefix`  | Wether to add the prefixes of `to.add_prefix` to extern types                                                                                                                               |        `bool`         |    ❌    | `false` |
 | `to.extern.add_suffix`  | Wether to add the suffixes of `to.add_suffix` to extern types                                                                                                                               |        `bool`         |    ❌    | `false` |
+
+## `platforms` entry
+
+## Multi Plaform Values
+
+## `to.trim_prefix.enum_type_name` entry
