@@ -8,6 +8,8 @@
 2. [`platforms` entry](#platforms-entry)
 3. [Multi Platform Values](#multi-platform-values)
 4. [`to.trim_prefix.enum_type_name` entry](#totrim_prefixenum_type_name-entry)
+5. [`from.load_all_includes` entry](#fromload_all_includes-entry)
+6. [`to.use_when_else` entry](#touse_when_else-entry)
 
 ## Rune entries
 
@@ -15,7 +17,7 @@
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------: | :------: | :-----: |
 | `version`   | Version of the rune configuration. This will be relevant when version 1 is released                                                     |             `int`              |    ✅    |    -    |
 | `platforms` | The platforms for which the **from** runestone should be generated for. [more](#platforms-entry)                                        |        `array[string]`         |    ❌    |  host   |
-| `wrapper`   | Generate a wrapper for `static` and `inline` functions that do not get exported into the library                                        |             `map`              |    ❌    |    -    |
+| `wrapper`   | Generate a wrapper for functions that do not get exported into the library. [more](Home#wrapper)                                        |             `map`              |    ❌    |    -    |
 | `from`      | Configuration for the **from** language. This can either be paths to different runestone files or a configuration to generate a new one | `string / array[string] / map` |    ✅    |    -    |
 | `to`        | Configuration for the **to** language. This can either be a file path or a configuration to generate bindings                           |         `string / map`         |    ✅    |    -    |
 
@@ -34,7 +36,7 @@
 | `from.enable_host_includes`       | Wether to system headers (e.g. `/usr/include`) should be visible to libclang when parsing `c` code                                                                                                                                                                      |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
 | `from.disable_system_include_gen` | By default runic generates empty system header stubs to properly disable missing types when parsing `c`code. Using this field this behaviour can be disabled                                                                                                            |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
 | `from.disable_stdint_macros`      | By default runic defines macros for stdint types (e.g. `uint32_t` = `usigned int`) when parsing `c` code. Using this field this behaviour can be disabled                                                                                                               |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
-| `from.load_all_includes`          | Parse all included headers if it was part of the main header (except for `extern`)                                                                                                                                                                                      |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
+| `from.load_all_includes`          | Parse all included headers if it was part of the main header (except for `extern`). [more](#fromload_all_includes-entry)                                                                                                                                                |                `bool`                 |    ❌    |  `false`  |                    ✅                    |
 | `from.forward_decl_type`          | runic tries to detect forward declarations that are not implemented and adds them as a type. This field controls which type will be used                                                                                                                                |               `string`                |    ❌    | `#Opaque` |                    ✅                    |
 | `from.overwrite`                  | Here you can overwrite everything that just wont get parsed in a way you want                                                                                                                                                                                           |                 `map`                 |    ❌    |     -     |                    ✅                    |
 | `from.ignore`                     | Using this field you can ignore what you do not want in the generated runestone                                                                                                                                                                                         |                 `map`                 |    ❌    |     -     |                    ✅                    |
@@ -92,7 +94,7 @@
 | `to.extern`          | Declare sources and remaps of extern types                                                                                                                                                                                      |             `map`              |    ❌    |           -           |       -       |
 | `to.package`         | Name of the odin package of the bindings                                                                                                                                                                                        |            `string`            |    ✅    |           -           |       -       |
 | `to.no_build_tag`    | Wether not to put a build into the first line of the bindings when using odin                                                                                                                                                   |             `bool`             |    ❌    |        `false`        |       -       |
-| `to.use_when_else`   | Wether to use else when for code of different platforms instead of just using when                                                                                                                                              |             `bool`             |    ❌    |        `false`        |       -       |
+| `to.use_when_else`   | Wether to use else when for code of different platforms instead of just using when [more](#touse_when_else-entry)                                                                                                               |             `bool`             |    ❌    |        `false`        |       -       |
 | `to.add_libs.shared` | Add additional libraries to the `foreign import` keyword when linking dynamically.                                                                                                                                              |    `string / array[string]`    |    ❌    |           -           |      ✅       |
 | `to.add_libs.static` | Add additional libraries to the `foreign import` keyword when linking statically                                                                                                                                                |    `string / array[string]`    |    ❌    |           -           |      ✅       |
 | `to.add_libs`        | Add additional libraries to the `foreign import` keyword when linking either dynamically or statically. On can only either use the `static` and `shared` variants or the general variant, but not all of them at the same time. |    `string / array[string]`    |    ❌    |           -           |      ✅       |
@@ -182,3 +184,57 @@ SlidingDirectionLeft,
 SlidingDirectionRight
 };
 ```
+
+## `from.load_all_includes` entry
+
+When enabling `from.load_all_includes` when generating a runestone from `c` you can load all types from all files that are included in a file specified in `from.headers`. You can exclude certain files by adding them to `from.extern`. e.g.:
+
+This is a file specified in `from.headers`:
+
+```c
+#include <cairo.h>
+
+void draw_stuff(cairo_t* cr);
+```
+
+Without adding anything to `from.extern` every type from `cairo.h` will be added as if it was part of the file itself. But by changing `from.extern` like this, this can be avoided:
+
+```yaml
+from:
+  extern:
+    - "path_that_contains_cairo_h/*"
+```
+
+`from.extern` accepts glob patterns, but you can only glob files inside of one folder meaning that patterns like `foo_library/**` will not work. When specifying something in `from.extern` ideally you also want to specify it in `to.extern.sources`.
+
+## `to.use_when_else` entry
+
+To explain what this entry does I will use an example. If you would set `to.use_when_else` to `false` the generated code could look like this:
+
+```odin
+when (ODIN_OS == .Linux && ODIN_OS == .Darwin) {
+  // Code and stuff ...
+}
+
+when (ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD) {
+  // Other code and stuff ...
+}
+
+when (ODIN_OS == .Windows) {
+  // Weird stuff that windows does ...
+}
+```
+
+But when enabling `to.use_when_else` the code will look like this:
+
+```odin
+when (ODIN_OS == .Linux && ODIN_OS == .Darwin) {
+  // Code and stuff ...
+} else when (ODIN_OS == .FreeBSD || ODIN_OS == .OpenBSD || ODIN_OS == .NetBSD) {
+  // Other code and stuff ...
+} else {
+  // Weird stuff that windows does ...
+}
+```
+
+This feature is completely relient on the user checking whether the bindings work. Please use with caution.
