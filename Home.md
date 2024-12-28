@@ -5,7 +5,7 @@ Welcome to the runic wiki! I hope you will enjoy your time here :-).
 ## Table of Contents
 
 1. [Rune Configuration Documentation](Rune)<br>
-   Configuration file will controls everything that runic does.
+   Configuration file which controls everything that runic does.
 2. [Runestone Documentation](Runestone)<br>
    Intermediate Language file that stores information about the contents of a library.
 3. [Extern System](#extern-system)<br>
