@@ -175,3 +175,50 @@ As you can see there are no platform dependent integer types (like `int` in odin
 | `#FuncPtr` | function pointer                                                      | `ReturnType List[NAME_OF_PARAM Type]` |
 | `#Extern`  | references a type that is from other libraries                        | `NAME_OF_TYPE`                        |
 | `#Unknown` | references a type of which the implementation is unexpectedly unknown | `NAME_OF_TYPE`                        |
+
+### Attributes
+
+| Keyword     | Description                                          | Syntax                     |
+| ----------- | ---------------------------------------------------- | -------------------------- |
+| `#Attr`     | begin an attributes list                             | `List[Attribute] #AttrEnd` |
+| `#AttrEnd`  | end an attributes list                               | -                          |
+| `Ptr`       | declares a pointer                                   | `u64`                      |
+| `Arr`       | declares an array                                    | `0/u64/string`             |
+| `ReadOnly`  | declares that the last element can not be written to | -                          |
+| `WriteOnly` | declares that the last element can not be read from  | -                          |
+
+Every type can have certain attributes. These attributes are declared within the keywords `#Attr` and `#AttrEnd`. Notice how all keywords that are used inside an attributes list are not prefixed with a `#`. The reason is that there are no custom identifiers. Look at this example:
+
+```
+foo = #SInt64 #Attr Ptr 1 #AttrEnd
+```
+
+This is how you define a pointer using runestone types. This equates to the following C code:
+
+```c
+int64_t *foo;
+```
+
+To look at a more complicated example look at this:
+
+```
+foo = #SInt64 #Attr ReadOnly Ptr 2 Arr 5 #AttrEnd
+```
+
+This equates to the following C code (an array of 5 elements where each element is a pointer to a pointer to an integer where the underlying integer is read-only):
+
+```c
+const int64_t **foo[5];
+```
+
+The attributes always apply to the element left to them (which means to understand what the type is, you need to read it from right to left). Look at this example to clarify this:
+
+```
+foo = #SInt64 #Attr ReadOnly Arr 5 Ptr 2 #AttrEnd
+```
+
+This equates to the following C code (a pointer that points to a pointer that points to an array of 5 elements where each element is an integer that can not be modified):
+
+```c
+const int64_t (**foo)[5];
+```
