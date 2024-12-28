@@ -59,7 +59,6 @@ In this case `cairo_t` is an opaque type, but the complete type will be added to
 ```yaml
 to:
   language: odin
-  package draw
   out: draw.odin
   extern:
     sources:
