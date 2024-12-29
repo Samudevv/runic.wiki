@@ -366,3 +366,53 @@ to:
   add_libs.windows.x86_64: ./calc-wrapper-Windows_x86_64.lib
   add_libs.macos.x86_64: ./libcalc-wrapper-Macos_x86_64.a
 ```
+
+## How system include files are handled
+
+Runic tries to maximize host independence especially since it wants to generate bindings for all kinds of platforms no matter what the host system is. Of course this then implies that when generating a runestone from c the system headers must be ignored. But there is a system in place to handle system headers (e.g. libc headers) that are required by the library. In case you want system headers to not be ignored you can set `from.enable_host_includes` to `true`.
+
+1. Generating empty stubs of all system headers
+
+By default runic generates a directory in the temp (`/tmp/` on linux) folder filled with empty header files that are named the same as libc, unistd headers and so on. This directory is then automatically added to the `from.includedirs`. Wether this directory will be generated can be configured through the `from.disable_system_include_gen` entry in the rune file. The empty files are necessary for libclang to stop complaining about missing system include files and it will actually output which types are not found.
+
+2. Adding macro definitions for stdint types
+
+By default runic will define types like `uint8_t`, `size_t`, `ptrdiff_t` and so on as macros through the `-D` flag. This behaviour can be disabled by the `from.disable_stdint_macros` entry in the rune file.
+
+3. Adding stubs for system types
+
+This is not something that runic does automatically, but you can do this in case libclang complains about missing types. For example if you have the following code:
+
+```c
+#include <sys/types.h>
+
+extern void kill_process(pid_t id);
+```
+
+libclang will complain that `pid_t` can not be found. To solve this you can create a stub of `sys/types.h` in your project directory (e.g. `stdinc/sys/types.h`) and implement the type `pid_t` inside of it:
+
+`stdinc/sys/types.h`
+```c
+typedef int pid_t;
+```
+
+The specific definition of type does not really matter. It only matters that the type is defined, because if it is not libclang will think it is an integer and wont tell anyone that it is actually a type called `pid_t`.
+
+Then you can use the [extern system](#extern-system) to properly reference the type:
+
+`rune.yml`
+```yaml
+from:
+  extern:
+    - 'stdinc/*'
+    - 'stdinc/sys/*'
+to:
+  language: odin
+  extern:
+    sources:
+      "stdinc/sys/types.h": "core:sys/posix"
+    remaps:
+      "pid_t": "Pid"
+```
+
+In this case the type `pid_t` is called `Pid` in the `core:sys/posix` odin package, therefore we need a remap. Using this approach libclang can parse your code and the bindings will properly reference the type. 
