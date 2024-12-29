@@ -211,7 +211,7 @@ foreign runic_draw {
 
 ## Wrapper
 
-Using the `wrapper` entry in the rune file you can generate a wrapper the wraps every function that is not visible in the library or not copatible with the C-ABI in a wrapper function that is visible in the library. For example if you have C code that looks like this:
+Using the `wrapper` entry in the rune file you can generate a wrapper that wraps every function that is not visible in the library or not compatible with the C-ABI in a wrapper function that is visible in the library. For example if you have C code that looks like this:
 
 `calc.h`
 
