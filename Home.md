@@ -208,3 +208,161 @@ foreign runic_draw {
     draw_stuff :: proc "c" (cr: ^cairo.context_t) ---
 }
 ```
+
+## Wrapper
+
+Using the `wrapper` entry in the rune file you can generate a wrapper the wraps every function that is not visible in the library or not copatible with the C-ABI in a wrapper function that is visible in the library. For example if you have C code that looks like this:
+
+`calc.h`
+
+```c
+static int multiply(int a, int b) {
+    return a * b;
+}
+
+inline int divide(int a, int b) {
+    return a / b;
+}
+
+extern int plus(int a, int b);
+```
+
+When parsing this code only the `plus` function would appear in the bindings because the other ones are not visible symbols of the library. Now you can use the `wrapper` entry and solve this:
+
+`rune.yml`
+
+```yaml
+version: 0
+wrapper:
+  language: c
+  in_headers: calc.h
+  out_header: calc-wrapper.h
+  out_source: calc-wrapper.c
+```
+
+The resulting wrapper will look like this:
+
+`calc-wrapper.h`
+
+```c
+#include "calc.h"
+
+extern int multiply_wrapper(int a, int b);
+extern int divide_wrapper(int a, int b);
+```
+
+`calc-wrapper.c`
+
+```c
+#include "calc-wrapper.h"
+
+int multiply_wrapper(int a, int b) {
+    return multiply(a, b);
+}
+
+int divide_wrapper(int a, int b) {
+    return divide(a, b);
+}
+```
+
+Using the default settings the `wrapper.out_header` is automatically added to `from.headers`. You can disable this behaviour by setting `wrapper.add_header_to_from` to `false`. In case you have differences depending on the platform you can set `wrapper.multi_platform` to `true`. The following example shows how this would look like.
+
+`calc-multi-plat.h`
+
+```c
+#ifdef __linux__
+inline int divide_linux(int a, int b) {
+    // linux specific stuff
+}
+#elif defined(__WIN32)
+inline int divide_windows(int a, int b) {
+    // windows specific stuff
+}
+#else
+inline int divide_macos(int a, int b) {
+    // macos specific stuff
+}
+#endif
+```
+
+`rune.yml`
+
+```yaml
+version: 0
+platforms:
+  - Linux x86_64
+  - Windows x86_64
+  - Macos x86_64
+wrapper:
+  language: c
+  in_headers: calc-multi-platform.h
+  out_header: calc-wrapper.h
+  out_source: calc-wrapper.c
+  multi_plaform: true
+```
+
+A separate file will be created for every platform. The files will be named in the following convention:
+
+`calc-wrapper-Linux_x86_64.h`
+
+```c
+#include "calc-multi-plaform.h"
+
+extern int divide_linux_wrapper(int a, int b);
+```
+
+`calc-wrapper-Linux_x86_64.c`
+
+```c
+#include "calc-multi-platform.h"
+
+int divide_linux_wrapper(int a, int b) {
+    return divide_linux(a, b);
+}
+```
+
+On the `to` side you can then trim the `_wrapper` suffix:
+
+`rune.yml`
+
+```yaml
+version: 0
+platforms:
+  - Linux x86_64
+  - Windows x86_64
+  - Macos x86_64
+wrapper:
+  language: c
+  in_headers: calc-multi-platform.h
+  out_header: calc-wrapper.h
+  out_source: calc-wrapper.c
+  multi_plaform: true
+from:
+  language: c
+  headers: calc-multi-platform.h
+to:
+  language: odin
+  out: calc.odin
+  trim_suffix:
+    functions: _wrapper
+```
+
+If you then build the wrapper:
+
+```
+cc -c -o calc-wrapper-Linux_x86_64.o calc-wrapper-Linux_x86_64.c
+ar rs calc-wrapper-Linux_x86_64.o libcalc-wrapper-Linux_x86_64.a
+```
+
+You can add the resulting static library file to the additional libraries when generating bindings for odin:
+
+`rune.yml`
+
+```yaml
+to:
+  language: odin
+  out: calc.odin
+  add_libs.linux.x86_64: ./libcalc-wrapper-Linux_x86_64.a
+  add_libs.windows.x86_64: ./calc-wrapper-Windows_x86_64.lib
+  add_libs.macos.x86_64: ./libcalc-wrapper-Macos_x86_64.a
+```
