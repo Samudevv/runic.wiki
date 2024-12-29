@@ -416,3 +416,145 @@ to:
 ```
 
 In this case the type `pid_t` is called `Pid` in the `core:sys/posix` odin package, therefore we need a remap. Using this approach libclang can parse your code and the bindings will properly reference the type. 
+
+## Overwrite System
+
+In the case that runic does not parse your code in the way that you want. You can manually overwrite it. Using the `from.overwrite` entry you can overwrite types, functions, variables and constants and also just parts of them. When overwriting a type you need to specify the new type using the [runestone types syntax](Runestone#types-syntax). But you need to be careful, there are no checks in place that check whether the resulting bindings are correct. Here are some examples of overwrites:
+
+`rune.yml`
+```yaml
+version: 0
+from:
+  overwrite:
+    types:
+      fish_int: #SInt64
+      fish_float: #Float64
+  overwrite.windows:
+    types:
+      fish_int: #SInt32
+      fish_float: #Float32
+```
+
+Here entire types have been overwritten and the types even differ per platform.
+
+`fish.h`
+```c
+struct fish {
+    fish_int   size;
+    fish_float hunger;
+};
+```
+
+`rune.yml`
+```yaml
+version: 0
+from:
+  overwrite:
+    types:
+      fish.member.0.name: width
+      fish.member.1.type: '#Float32'
+```
+
+Here only the first member's name and the second member's type is overwritten. This same paradigm can also be used for functions and function pointers.
+
+`fish.h`
+```c
+void fish_render(fish* f, fish_float delta_time);
+```
+
+`rune.yml`
+```yaml
+version: 0
+from:
+  overwrite:
+    functions:
+      fish_render.param.0.name: fishy
+      fish_render.param.1.type: '#Float32'
+      fish_render.return: '#SInt32'
+```
+
+These overwrites change the first parameters name to `fishy`, the second parameters type to `float` and the return type of the function to `int32_t`. Of course in this case the bindings would break, because the actual return type is `void`.
+
+Here is a more complex example that shows how you can use the overwrite system for multiple platforms. This has been taken directly from [odin-gtk](https://github.com/PucklaJ/odin-gtk).
+
+`odin-gtk/glib/rune.yml`
+```yml
+from:
+  overwrite:
+    functions: &any_function_overwrites
+      g_assertion_message_cmpint.param.8.type: 'gchar'
+      g_assertion_message_cmpnum.param.8.type: 'gchar'
+    types: &any_type_overwrites
+      # This makes sure that the integer types of glib have the correct size on all platforms
+      gint8: '#SInt8'
+      guint8: '#UInt8'
+      gint16: '#SInt16'
+      guint16: '#UInt16'
+      gint32: '#SInt32'
+      guint32: '#UInt32'
+      gint64: '#SInt64'
+      guint64: '#UInt64'
+      gboolean: '#Bool32'
+
+      _GDoubleIEEE754: 'gdouble'
+      _GFloatIEEE754: 'gfloat'
+      
+      # Here the type is overwritten with an array because it uses specific bit widths
+      _GDate: '#UInt8 #Attr Arr 8 #AttrEnd'
+      # These types had to be specifically set to #RawPtr, because they are using bit widths
+      GMainContextPusher: '#RawPtr'
+      GMutexLocker: '#RawPtr'
+      GRecMutexLocker: '#RawPtr'
+      GRWLockWriterLocker: '#RawPtr'
+      GRWLockReaderLocker: '#RawPtr'
+
+      GRefString: 'gchar'
+    constants: &any_constant_overwrites
+      'FALSE': '0 #Untyped'
+      'TRUE': '1 #Untyped'
+      'SOURCE_REMOVE': '0 #Untyped'
+      'SOURCE_CONTINUE': '1 #Untyped'
+      'G_MAXSIZE': '"USIZE_MAX" #Untyped'
+      'G_MINSSIZE': '"SSIZE_MIN" #Untyped'
+      'G_MAXSSIZE': '"SSIZE_MAX" #Untyped'
+      'G_DATE_BAD_JULIAN': '0 #Untyped'
+      'G_DATE_BAD_DAY': '0 #Untyped'
+      'G_DATE_BAD_YEAR': '0 #Untyped'
+  overwrite.linux.x86_64: &overwrites_64
+    functions:
+      <<: *any_function_overwrites
+    types:
+      # This ensures that all 64-Bit platforms have 64-Bit types
+      gssize: '#SInt64'
+      gsize: '#UInt64'
+      goffset: 'gint64'
+      gintptr: '#SInt64'
+      guintptr: '#UInt64'
+      <<: *any_type_overwrites
+    constants:
+      <<: *any_constant_overwrites
+  overwrite.linux.arm64:
+    <<: *overwrites_64
+  overwrite.windows.x86_64:
+    <<: *overwrites_64
+  overwrite.windows.arm64:
+    <<: *overwrites_64
+  overwrite.linux.x86: &overwrites_32
+    functions:
+      <<: *any_function_overwrites
+    types:
+      gssize: '#SInt32'
+      gsize: '#UInt32'
+      goffset: 'gint32'
+      gintptr: '#SInt32'
+      guintptr: '#UInt32'
+      <<: *any_type_overwrites
+    constants:
+      <<: *any_constant_overwrites
+  overwrite.linux.arm32:
+    <<: *overwrites_32
+  overwrite.windows.x86:
+    <<: *overwrites_32
+  overwrite.windows.arm32:
+    <<: *overwrites_32
+```
