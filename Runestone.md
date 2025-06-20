@@ -27,33 +27,33 @@ arch = x86_64
 static = libolivec.a
 
 [symbols]
-func.olivec_canvas = Olivec_Canvas pixels #UInt32 #Attr Ptr 1 #AttrEnd width #UInt64 height #UInt64 stride #UInt64
+func.olivec_canvas = Olivec_Canvas pixels #UInt32 #Attr Ptr 1 #AttrEnd width #UIntX height #UIntX stride #UIntX
 func.olivec_subcanvas = Olivec_Canvas oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32
 func.olivec_in_bounds = #Bool8 oc Olivec_Canvas x #SInt32 y #SInt32
 func.olivec_blend_color = #Untyped c1 #UInt32 #Attr Ptr 1 #AttrEnd c2 #UInt32
 func.olivec_fill = #Untyped oc Olivec_Canvas color #UInt32
 func.olivec_rect = #Untyped oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32 color #UInt32
-func.olivec_frame = #Untyped oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32 thiccness #UInt64 color #UInt32
+func.olivec_frame = #Untyped oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32 thiccness #UIntX color #UInt32
 func.olivec_circle = #Untyped oc Olivec_Canvas cx #SInt32 cy #SInt32 r #SInt32 color #UInt32
 func.olivec_ellipse = #Untyped oc Olivec_Canvas cx #SInt32 cy #SInt32 rx #SInt32 ry #SInt32 color #UInt32
 func.olivec_line = #Untyped oc Olivec_Canvas x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 color #UInt32
-func.olivec_normalize_triangle = #Bool8 width #UInt64 height #UInt64 x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 lx #SInt32 #Attr Ptr 1 #AttrEnd hx #SInt32 #Attr Ptr 1 #AttrEnd ly #SInt32 #Attr Ptr 1 #AttrEnd hy #SInt32 #Attr Ptr 1 #AttrEnd
+func.olivec_normalize_triangle = #Bool8 width #UIntX height #UIntX x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 lx #SInt32 #Attr Ptr 1 #AttrEnd hx #SInt32 #Attr Ptr 1 #AttrEnd ly #SInt32 #Attr Ptr 1 #AttrEnd hy #SInt32 #Attr Ptr 1 #AttrEnd
 func.olivec_barycentric = #Bool8 x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 xp #SInt32 yp #SInt32 u1 #SInt32 #Attr Ptr 1 #AttrEnd u2 #SInt32 #Attr Ptr 1 #AttrEnd det #SInt32 #Attr Ptr 1 #AttrEnd
 func.olivec_triangle = #Untyped oc Olivec_Canvas x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 color #UInt32
 func.olivec_triangle3c = #Untyped oc Olivec_Canvas x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 c1 #UInt32 c2 #UInt32 c3 #UInt32
 func.olivec_triangle3z = #Untyped oc Olivec_Canvas x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 z1 #Float32 z2 #Float32 z3 #Float32
 func.olivec_triangle3uv = #Untyped oc Olivec_Canvas x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 tx1 #Float32 ty1 #Float32 tx2 #Float32 ty2 #Float32 tx3 #Float32 ty3 #Float32 z1 #Float32 z2 #Float32 z3 #Float32 texture Olivec_Canvas
 func.olivec_triangle3uv_bilinear = #Untyped oc Olivec_Canvas x1 #SInt32 y1 #SInt32 x2 #SInt32 y2 #SInt32 x3 #SInt32 y3 #SInt32 tx1 #Float32 ty1 #Float32 tx2 #Float32 ty2 #Float32 tx3 #Float32 ty3 #Float32 z1 #Float32 z2 #Float32 z3 #Float32 texture Olivec_Canvas
-func.olivec_text = #Untyped oc Olivec_Canvas text #String #Attr ReadOnly #AttrEnd x #SInt32 y #SInt32 font Olivec_Font size #UInt64 color #UInt32
+func.olivec_text = #Untyped oc Olivec_Canvas text #String #Attr ReadOnly #AttrEnd x #SInt32 y #SInt32 font Olivec_Font size #UIntX color #UInt32
 func.olivec_sprite_blend = #Untyped oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32 sprite Olivec_Canvas
 func.olivec_sprite_copy = #Untyped oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32 sprite Olivec_Canvas
 func.olivec_sprite_copy_bilinear = #Untyped oc Olivec_Canvas x #SInt32 y #SInt32 w #SInt32 h #SInt32 sprite Olivec_Canvas
 func.olivec_pixel_bilinear = #UInt32 sprite Olivec_Canvas nx #SInt32 ny #SInt32 w #SInt32 h #SInt32
-func.olivec_normalize_rect = #Bool8 x #SInt32 y #SInt32 w #SInt32 h #SInt32 canvas_width #UInt64 canvas_height #UInt64 nr Olivec_Normalized_Rect #Attr Ptr 1 #AttrEnd
+func.olivec_normalize_rect = #Bool8 x #SInt32 y #SInt32 w #SInt32 h #SInt32 canvas_width #UIntX canvas_height #UIntX nr Olivec_Normalized_Rect #Attr Ptr 1 #AttrEnd
 
 [types]
-Olivec_Font = #Struct width #UInt64 height #UInt64 glyphs #String #Attr ReadOnly #AttrEnd
-Olivec_Canvas = #Struct pixels #UInt32 #Attr Ptr 1 #AttrEnd width #UInt64 height #UInt64 stride #UInt64
+Olivec_Font = #Struct width #UIntX height #UIntX glyphs #String #Attr ReadOnly #AttrEnd
+Olivec_Canvas = #Struct pixels #UInt32 #Attr Ptr 1 #AttrEnd width #UIntX height #UIntX stride #UIntX
 Olivec_Normalized_Rect = #Struct x1 #SInt32 x2 #SInt32 y1 #SInt32 y2 #SInt32 ox1 #SInt32 ox2 #SInt32 oy1 #SInt32 oy2 #SInt32
 
 [constants]
@@ -62,7 +62,7 @@ OLIVEC_DEFAULT_FONT_HEIGHT = 6 #Untyped
 OLIVEC_DEFAULT_FONT_WIDTH = 6 #Untyped
 ```
 
-As you can see it specifies a platform (`os` and `arch`), a library (`lib.static`) and a bunch of types and symbols. As you would expected the symbols refer to the symbols contained inside the library file while the types are basically a way to access those symbols properly.
+As you can see it specifies a platform (`os` and `arch`), a library (`lib.static`) and a bunch of types and symbols. As you would expect the symbols refer to the symbols contained inside the library file while the types are basically a way to access those symbols properly.
 
 ## File Syntax
 
@@ -148,11 +148,13 @@ The syntax is meant to be as easy as possible to parse therefore every builtin t
 | `#SInt32`   | signed 32-bit integer                                                 |           4            |          `int32_t`          |
 | `#SInt64`   | signed 64-bit integer                                                 |           8            |          `int64_t`          |
 | `#SInt128`  | signed 128-bit integer                                                |           16           |         `__int128`          |
+| `#SIntX`    | dynamic size signed integer                                           | 4 (32-Bit), 8 (64-Bit) |    `ssize_t`, `intptr_t`    |
 | `#UInt8`    | unsigned 8-bit integer                                                |           1            |          `uint8_t`          |
 | `#UInt16`   | unsigned 16-bit integer                                               |           2            |         `uint16_t`          |
 | `#UInt32`   | unsigned 32-bit integer                                               |           4            |         `uint32_t`          |
 | `#UInt64`   | unsigned 64-bit integer                                               |           8            |         `uint64_t`          |
 | `#UInt128`  | unsigned 128-bit integer                                              |           16           |     `unsigned __int128`     |
+| `#UIntX`    | dynamic size unsigned integer                                         | 4 (32-Bit), 8 (64-Bit) |    `size_t`, `uintptr_t`    |
 | `#Float32`  | 32-bit floating point number                                          |           4            |           `float`           |
 | `#Float64`  | 64-bit floating point number                                          |           8            |          `double`           |
 | `#Float128` | 128-bit floating point number                                         |           16           |        `long double`        |
@@ -162,8 +164,6 @@ The syntax is meant to be as easy as possible to parse therefore every builtin t
 | `#Bool32`   | 32-bit boolean                                                        |           4            |              -              |
 | `#Bool64`   | 64-bit boolean                                                        |           8            |              -              |
 | `#Opaque`   | a type of which the implementation is hidden                          |           -            | `struct foo;`, `union bar;` |
-
-As you can see there are no platform dependent integer types (like `int` in odin). The reason is again to make the runestone simpler and also to associate it closer with its library.
 
 ### Complex Types
 
